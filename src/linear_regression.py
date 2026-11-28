@@ -3,33 +3,23 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, mean_squared_error
 
-# ==========================================
 # 1. DATA (EDIT NANTI)
-# ==========================================
 EXCEL_FILE_PATH = "data/dataset.xlsx"
-SHEET_NAME = 0  # 0 for the first sheet, or use the exact sheet name e.g. "Sheet1"
+SHEET_NAME = 0  
 
-# Replace these with the exact column headers from your friend's Excel file
-INDEPENDENT_VARS = ["X1", "X2"]  # Can be 1 variable (Simple) or multiple (Multiple Linear Regression)
+INDEPENDENT_VARS = ["X1", "X2"] 
 DEPENDENT_VAR = "Y"
 
-# Replace with dummy values matching the order of INDEPENDENT_VARS for prediction
-DUMMY_INPUT = [[10.0, 5.0]]  # Example: X1 = 10.0, X2 = 5.0
+DUMMY_INPUT = [[10.0, 5.0]]  
 
 
-# ==========================================
 # 2. LOAD & CLEAN DATA
-# ==========================================
 def load_data(filepath, sheet):
     df = pd.read_excel(filepath, sheet_name=sheet)
-    # Drop rows with missing values in the target columns
     df = df.dropna(subset=INDEPENDENT_VARS + [DEPENDENT_VAR])
     return df
 
-
-# ==========================================
 # 3. TRAIN LINEAR REGRESSION MODEL
-# ==========================================
 def run_regression():
     df = load_data(EXCEL_FILE_PATH, SHEET_NAME)
     
@@ -39,16 +29,14 @@ def run_regression():
     model = LinearRegression()
     model.fit(X, y)
 
-    # Extract parameters
     intercept = model.intercept_
     coefficients = model.coef_
     y_pred_train = model.predict(X)
     r2 = r2_score(y, y_pred_train)
     rmse = np.sqrt(mean_squared_error(y, y_pred_train))
 
-    # ==========================================
     # 4. DISPLAY FORMULA & MODEL METRICS
-    # ==========================================
+    
     print("=== LINEAR REGRESSION MODEL RESULTS ===")
     terms = [f"({coef:.4f} * {var})" for coef, var in zip(coefficients, INDEPENDENT_VARS)]
     formula = f"{DEPENDENT_VAR} = {intercept:.4f} + " + " + ".join(terms)
@@ -60,9 +48,7 @@ def run_regression():
     print(f"R-squared (R²) : {r2:.4f}")
     print(f"RMSE           : {rmse:.4f}\n")
 
-    # ==========================================
     # 5. DUMMY DATA PREDICTION
-    # ==========================================
     dummy_df = pd.DataFrame(DUMMY_INPUT, columns=INDEPENDENT_VARS)
     predicted_y = model.predict(dummy_df)[0]
 
