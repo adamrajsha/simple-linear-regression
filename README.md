@@ -1,4 +1,4 @@
-# Tugas (7): Data Analytic Sederhana - Pemodelan Regresi Linear
+# TUBES LIDIA : Data Analytic Sederhana - Pemodelan Regresi Linear
 
 ## 1. Deskripsi Singkat
 Repository ini memuat kode pemrograman Python untuk membangun model regresi linear menggunakan dataset berformat Excel. Selain menghasilkan persamaan regresi, program ini juga melakukan simulasi perhitungan prediksi variabel dependen Y berdasarkan data dummy dari variabel independen X.
