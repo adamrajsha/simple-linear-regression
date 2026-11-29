@@ -3,60 +3,41 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, mean_squared_error
 
-# 1. DATA (EDIT NANTI)
-EXCEL_FILE_PATH = "data/dataset.xlsx"
-SHEET_NAME = 0  
+EXCEL_FILE_PATH = "DATA.xlsx"
+SHEET_NAME = "Analisis Korelasi"
 
-INDEPENDENT_VARS = ["X1", "X2"] 
-DEPENDENT_VAR = "Y"
+raw_df = pd.read_excel(EXCEL_FILE_PATH, sheet_name=SHEET_NAME, header=6)
+df = raw_df.iloc[:10, 1:4].copy()
+df.columns = ["Tahun", "Produksi_Minyak_Juta_Barel", "Muat_Ratus_Ton"]
+df = df.astype(float)
 
-DUMMY_INPUT = [[10.0, 5.0]]  
+INDEPENDENT_VARS = ["Muat_Ratus_Ton"]
+DEPENDENT_VAR = "Produksi_Minyak_Juta_Barel"
 
+DUMMY_INPUT = [[80.0]]
 
-# 2. LOAD & CLEAN DATA
-def load_data(filepath, sheet):
-    df = pd.read_excel(filepath, sheet_name=sheet)
-    df = df.dropna(subset=INDEPENDENT_VARS + [DEPENDENT_VAR])
-    return df
+X = df[INDEPENDENT_VARS]
+y = df[DEPENDENT_VAR]
 
-# 3. TRAIN LINEAR REGRESSION MODEL
-def run_regression():
-    df = load_data(EXCEL_FILE_PATH, SHEET_NAME)
-    
-    X = df[INDEPENDENT_VARS]
-    y = df[DEPENDENT_VAR]
+model = LinearRegression()
+model.fit(X, y)
 
-    model = LinearRegression()
-    model.fit(X, y)
+intercept = model.intercept_
+slope = model.coef_[0]
+y_pred = model.predict(X)
+r2 = r2_score(y, y_pred)
+rmse = np.sqrt(mean_squared_error(y, y_pred))
 
-    intercept = model.intercept_
-    coefficients = model.coef_
-    y_pred_train = model.predict(X)
-    r2 = r2_score(y, y_pred_train)
-    rmse = np.sqrt(mean_squared_error(y, y_pred_train))
+print("=== HASIL MODEL REGRESI LINEAR ===")
+print(f"Formula: Y = {intercept:.4f} + {slope:.4f} * X")
+print(f"Intercept (b0) : {intercept:.4f}")
+print(f"Slope (b1)     : {slope:.4f}")
+print(f"R-squared (R2) : {r2:.4f}")
+print(f"RMSE           : {rmse:.4f}\n")
 
-    # 4. DISPLAY FORMULA & MODEL METRICS
-    
-    print("=== LINEAR REGRESSION MODEL RESULTS ===")
-    terms = [f"({coef:.4f} * {var})" for coef, var in zip(coefficients, INDEPENDENT_VARS)]
-    formula = f"{DEPENDENT_VAR} = {intercept:.4f} + " + " + ".join(terms)
-    
-    print(f"Regression Formula:\n  {formula}\n")
-    print(f"Intercept (b0) : {intercept:.4f}")
-    for var, coef in zip(INDEPENDENT_VARS, coefficients):
-        print(f"Slope ({var})     : {coef:.4f}")
-    print(f"R-squared (R²) : {r2:.4f}")
-    print(f"RMSE           : {rmse:.4f}\n")
+dummy_df = pd.DataFrame(DUMMY_INPUT, columns=INDEPENDENT_VARS)
+predicted_y = model.predict(dummy_df)[0]
 
-    # 5. DUMMY DATA PREDICTION
-    dummy_df = pd.DataFrame(DUMMY_INPUT, columns=INDEPENDENT_VARS)
-    predicted_y = model.predict(dummy_df)[0]
-
-    print("=== DUMMY DATA PREDICTION ===")
-    for var, val in zip(INDEPENDENT_VARS, DUMMY_INPUT[0]):
-        print(f"Input {var} = {val}")
-    print(f"Predicted {DEPENDENT_VAR} = {predicted_y:.4f}")
-
-
-if __name__ == "__main__":
-    run_regression()
+print("=== CONTOH PREDIKSI DATA DUMMY ===")
+print(f"Input X (Muat Pelabuhan Dumai)         = {DUMMY_INPUT[0][0]} ratus ton")
+print(f"Prediksi Y (Produksi Minyak Prov. Riau) = {predicted_y:.4f} Juta Barel")
